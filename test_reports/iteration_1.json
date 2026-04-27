@@ -1,0 +1,45 @@
+{
+  "summary": "Iter 17 — validated the 10 backend flows for product CRUD (niche/concerns/brand), AI content generation (Claude Sonnet 4.5), AI remove-bg (Gemini Nano Banana), niche_settings brand_name, scraper, and cleanup. All 10 pytest cases pass. Frontend: /skincare, /, /product/:slug, sessionStorage recently-viewed verified. Admin UI flows (Add Product modal, AI Auto-fill button) could NOT be exercised via Playwright because the admin-password input failed to become visible within 20s on two attempts (possible React lazy-load / hydration delay on preview host). The `data-testid=\"admin-password-input\"` exists in source, and backend /admin/login works (see no 500s in tests). Recommend main agent self-verifies admin UI flows in a browser.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Admin login page (Playwright)",
+        "issue": "`[data-testid=\"admin-password-input\"]` (and plain `input[type=password]`) not visible within 20-30s on /admin/login via preview URL. Admin form does render (screenshot confirms), but test automation sees a blank DOM initially — possible code-split chunk delay or React Suspense fallback not yet resolved. Not reproducible via backend call; admin API accepts the token fine.",
+        "affected_selectors": ["[data-testid=admin-password-input]", "input[type=password]"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter17_products_ai_brand.py",
+    "/app/test_reports/pytest/iter17_results.xml"
+  ],
+  "action_items": [
+    "Main agent: manually verify the Admin Products \"Add Product\" modal in a browser — confirm concerns chips, brand input, niche dropdown, and `data-testid=\"ai-generate-content-new\"` button are all visible and wired. Backend endpoints they rely on are confirmed green.",
+    "Main agent: if /admin/login initial render is slow, consider preloading the admin bundle or adding a non-lazy fallback so automated tests / Lighthouse don't see a blank page for >5s.",
+    "Minor: cart-recently-viewed strip (`data-testid=\"cart-recently-viewed\"`) only renders when cart has items (empty-cart short-circuits at CartPage.js line 140). Confirmed working-as-designed, but if the PRD expected it on empty cart too, move the section above the empty-cart return."
+  ],
+  "critical_code_review_comments": [
+    "products.py (1171 lines) is over the 700-line threshold — split scraper, coupons, combos, cart, before-after, site-settings into separate modules.",
+    "image_ai.py remove-bg: no concurrency limit / rate limiting on the Gemini call — any admin can trigger repeated 8MB image uploads. Add a simple per-token semaphore.",
+    "generate-product-content returns 502 on JSON parse failure with raw stderr-ish string; good. Consider a retry with a stricter system message before giving up."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter17_products_ai_brand.py"
+  ],
+  "success_rate": {
+    "backend": "100% (10/10)",
+    "frontend": "60% (public pages + sessionStorage verified; admin UI not reached by automation)"
+  },
+  "test_credentials": "Admin: celestaglow2024 (works via X-Admin-Token header; login page loads but admin-password-input was not reachable by Playwright within 20s — retry manually).",
+  "seed_data_creation": "Created+deleted product slug 'cgkit-builder' (and 'test-no-concerns-iter17') inside the test run; DB is clean after.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All 10 backend assertions from the review request pass on the public preview URL. AI endpoints take ~5-40s each (Claude content-gen ~12s, Gemini remove-bg ~25s). Scraper for beminimalist works via JSON-LD. niche_settings.{skincare,cosmetics}.brand_name are present. Only open gap = admin UI Playwright flow — retry with longer wait or `wait_for('networkidle')` after /admin/login. Cart recently-viewed strip requires cart to have at least one item (see CartPage.js:140).",
+  "rca of the issue": "Admin UI automation gap: the /admin/login route lazy-loads AdminLogin.js; on the first navigation Playwright saw a white page because the chunk had not yet resolved. Subsequent direct `page.goto('/admin/products')` without a live session redirected back to /admin/login (confirmed by the Add-Product button count = 0 even though the URL suggested otherwise). Mitigation: use `await page.wait_for_selector('[data-testid=admin-password-input]', state='visible', timeout=60000)` or seed `localStorage.setItem('adminToken', 'celestaglow2024')` before goto."
+}
