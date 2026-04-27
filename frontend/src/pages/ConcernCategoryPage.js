@@ -337,7 +337,8 @@ export function ProductCard({ product, compact = false }) {
           <span className="text-[10px] sm:text-[11px] text-stone-500">({product.reviews_count?.toLocaleString() || '0'})</span>
         </div>
 
-        {/* CTA ROW — TBL pre-order products stay orderable; TBL non-preorder shows "Coming Soon" */}
+        {/* CTA ROW — TBL products are NEVER orderable (purely informational pill).
+            Only when admin sets the product LIVE (is_to_be_launched=false) can users add to cart. */}
         {product.is_to_be_launched ? (
           <div className="mt-auto flex items-center gap-2">
             <button
@@ -347,38 +348,20 @@ export function ProductCard({ product, compact = false }) {
             >
               <Heart size={15} />
             </button>
-            {product.preorder_enabled !== false ? (
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  addToCart(product.slug);
-                  axios.post(`${API}/api/products/${product.slug}/preorder-count`).catch(() => {});
-                }}
-                className="flex-1 relative overflow-hidden bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 text-white text-[12px] sm:text-sm font-black py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-700/25 hover:shadow-lg hover:-translate-y-0.5 ring-1 ring-amber-400/40"
-                data-testid={`tbl-cta-${product.slug}`}
-              >
-                <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.35)_0%,transparent_60%)] pointer-events-none" />
-                <span className="relative flex items-center gap-1.5">
-                  <Clock size={12} className="animate-pulse" />
-                  <span className="tracking-[0.18em]">TBL</span>
-                  <span className="hidden sm:inline opacity-90 font-bold tracking-wide">· Pre-order</span>
-                </span>
-              </button>
-            ) : (
-              <button
-                disabled
-                className="flex-1 relative overflow-hidden bg-gradient-to-r from-amber-400/85 via-amber-500/85 to-orange-400/85 text-white text-[12px] sm:text-sm font-black py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 cursor-not-allowed ring-1 ring-amber-300/50 shadow-sm"
-                data-testid={`tbl-disabled-${product.slug}`}
-              >
-                <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.3)_0%,transparent_60%)] pointer-events-none" />
-                <span className="relative flex items-center gap-1.5">
-                  <Clock size={12} className="animate-pulse" />
-                  <span className="tracking-[0.18em]">TBL</span>
-                  <span className="hidden sm:inline opacity-90 font-bold tracking-wide">· Coming soon</span>
-                </span>
-              </button>
-            )}
+            <Link
+              to={`/product/${product.slug}`}
+              onClick={(e) => e.stopPropagation()}
+              className="flex-1 relative overflow-hidden bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 text-white text-[12px] sm:text-sm font-black py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-700/25 hover:shadow-lg hover:-translate-y-0.5 ring-1 ring-amber-400/40"
+              data-testid={`tbl-cta-${product.slug}`}
+              aria-label="View TBL product details"
+            >
+              <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.35)_0%,transparent_60%)] pointer-events-none" />
+              <span className="relative flex items-center gap-1.5">
+                <Clock size={12} className="animate-pulse" />
+                <span className="tracking-[0.18em]">TBL</span>
+                <span className="hidden sm:inline opacity-90 font-bold tracking-wide">{product.days_to_launch != null ? `· ${product.days_to_launch}d to launch` : '· Coming soon'}</span>
+              </span>
+            </Link>
           </div>
         ) : (
           <div className="mt-auto flex items-center gap-2">

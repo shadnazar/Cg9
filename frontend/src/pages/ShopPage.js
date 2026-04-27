@@ -430,31 +430,20 @@ function ShopPage() {
                       </div>
                     )}
 
-                    {/* CTA */}
+                    {/* CTA — TBL = informational only (not orderable). Live products use AddToBagButton. */}
                     {product.is_to_be_launched ? (
-                      product.preorder_enabled ? (
-                        <button
-                          onClick={() => { addToCart(product.slug); axios.post(`${API}/api/products/${product.slug}/preorder-count`).catch(()=>{}); }}
-                          className="mt-auto relative overflow-hidden w-full bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 text-white text-sm font-black py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-700/25 hover:shadow-lg hover:-translate-y-0.5 ring-1 ring-amber-400/40"
-                          data-testid={`shop-preorder-${product.slug}`}
-                        >
-                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.35)_0%,transparent_60%)] pointer-events-none" />
-                          <span className="relative flex items-center gap-2">
-                            <Clock size={14} className="animate-pulse" />
-                            <span className="tracking-[0.18em]">TBL</span>
-                            <span className="opacity-90 font-bold tracking-wide">· Pre-order</span>
-                          </span>
-                        </button>
-                      ) : (
-                        <button disabled className="mt-auto relative overflow-hidden w-full bg-gradient-to-r from-amber-400/90 via-amber-500/90 to-orange-400/90 text-white text-sm font-black py-3 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed ring-1 ring-amber-300/50 shadow-sm">
-                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.3)_0%,transparent_60%)] pointer-events-none" />
-                          <span className="relative flex items-center gap-2">
-                            <Clock size={14} className="animate-pulse" />
-                            <span className="tracking-[0.18em]">TBL</span>
-                            <span className="opacity-90 font-bold tracking-wide">· Coming soon</span>
-                          </span>
-                        </button>
-                      )
+                      <Link
+                        to={`/product/${product.slug}`}
+                        className="mt-auto relative overflow-hidden w-full bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 text-white text-sm font-black py-3 rounded-xl flex items-center justify-center gap-2 ring-1 ring-amber-400/40 shadow-md shadow-amber-700/25 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 transition-all"
+                        data-testid={`shop-tbl-${product.slug}`}
+                      >
+                        <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.35)_0%,transparent_60%)] pointer-events-none" />
+                        <span className="relative flex items-center gap-2">
+                          <Clock size={14} className="animate-pulse" />
+                          <span className="tracking-[0.18em]">TBL</span>
+                          <span className="opacity-90 font-bold tracking-wide">· Coming soon</span>
+                        </span>
+                      </Link>
                     ) : (
                       <AddToBagButton slug={product.slug} variant="block" />
                     )}

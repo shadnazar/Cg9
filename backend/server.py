@@ -370,13 +370,17 @@ async def create_order(order_input: OrderCreate):
         if combo:
             for slug in (combo.get('product_slugs') or []):
                 stock_changes.append((slug, 1))
-    # Validate stock for non-TBL products
+    # Validate stock for non-TBL products + REJECT any TBL product (defense in depth)
     for slug, qty in stock_changes:
         prod = await db.products.find_one({"slug": slug}, {"_id": 0, "stock_qty": 1, "is_to_be_launched": 1, "name": 1})
         if not prod:
             continue
         if prod.get("is_to_be_launched"):
-            continue  # preorder — don't deduct stock
+            # TBL products cannot be ordered until admin marks them LIVE.
+            raise HTTPException(
+                status_code=400,
+                detail=f"{prod.get('name', slug)} is To Be Launched and not yet available for purchase. Please remove it from your cart."
+            )
         available = prod.get("stock_qty")
         if available is not None and available < qty:
             raise HTTPException(status_code=400, detail=f"Out of stock: {prod.get('name', slug)} (only {available} left)")
