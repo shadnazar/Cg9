@@ -171,8 +171,8 @@ function ProductDetailPage() {
           <div>
             <div className="aspect-square bg-gradient-to-br from-stone-50 to-gray-50 rounded-3xl overflow-hidden relative shadow-sm">
               {product.is_to_be_launched ? (
-                <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide bg-gradient-to-r from-purple-600 to-indigo-600 text-white flex items-center gap-1.5 shadow-md">
-                  <Clock size={12} /> TBL — {product.days_to_launch != null ? `${product.days_to_launch}d` : 'SOON'}
+                <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full text-xs font-black tracking-[0.18em] bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 text-white flex items-center gap-1.5 shadow-md ring-1 ring-amber-400/40">
+                  <Clock size={12} className="animate-pulse" /> TBL — {product.days_to_launch != null ? `${product.days_to_launch}d` : 'SOON'}
                 </div>
               ) : product.badge && <div className={`absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-bold tracking-wide ${product.badge === 'Bestseller' ? 'bg-amber-400 text-amber-900' : product.badge === 'New Launch' ? 'bg-rose-500 text-white' : 'bg-green-600 text-white'}`}>{product.badge.toUpperCase()}</div>}
               {imgs.length > 0 ? (
@@ -296,12 +296,22 @@ function ProductDetailPage() {
             <div className="mt-3 flex gap-3">
               {product.is_to_be_launched ? (
                 product.preorder_enabled ? (
-                  <button onClick={doPreorder} className="flex-1 bg-purple-600 text-white font-bold py-3.5 rounded-2xl hover:bg-purple-700 text-sm transition-all shadow-lg shadow-purple-200/50 flex items-center justify-center gap-2" data-testid="preorder-btn">
-                    <Clock size={16} /> Preorder Now {product.days_to_launch != null && <span className="text-xs opacity-80">· Ships in {product.days_to_launch}d</span>}
+                  <button onClick={doPreorder} className="flex-1 relative overflow-hidden bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 text-white font-black py-3.5 rounded-2xl text-sm transition-all shadow-lg shadow-amber-700/30 hover:shadow-xl hover:-translate-y-0.5 ring-1 ring-amber-400/40 flex items-center justify-center gap-2" data-testid="preorder-btn">
+                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.4),transparent_60%)] pointer-events-none" />
+                    <span className="relative flex items-center gap-2">
+                      <Clock size={16} className="animate-pulse" />
+                      <span className="tracking-[0.18em]">TBL · Pre-order</span>
+                      {product.days_to_launch != null && <span className="text-xs opacity-90 font-bold">· Ships in {product.days_to_launch}d</span>}
+                    </span>
                   </button>
                 ) : (
-                  <button disabled className="flex-1 bg-gray-200 text-gray-500 font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-not-allowed">
-                    <Clock size={16} /> Coming Soon — Launching {product.days_to_launch != null ? `in ${product.days_to_launch}d` : ''}
+                  <button disabled className="flex-1 relative overflow-hidden bg-gradient-to-r from-amber-400/85 via-amber-500/85 to-orange-400/85 text-white font-black py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-not-allowed ring-1 ring-amber-300/50 shadow-md">
+                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.35),transparent_60%)] pointer-events-none" />
+                    <span className="relative flex items-center gap-2">
+                      <Clock size={16} className="animate-pulse" />
+                      <span className="tracking-[0.18em]">TBL · Coming soon</span>
+                      {product.days_to_launch != null && <span className="text-xs opacity-90 font-bold">— Launching in {product.days_to_launch}d</span>}
+                    </span>
                   </button>
                 )
               ) : (
@@ -481,14 +491,14 @@ function ProductDetailPage() {
           <div className="flex-1">
             <p className="text-lg font-black text-gray-900">₹{product.prepaid_price} <span className="text-xs text-gray-400 line-through font-normal">₹{product.mrp}</span></p>
             {product.is_to_be_launched && product.days_to_launch != null && (
-              <p className="text-[11px] text-purple-600 font-semibold flex items-center gap-1"><Clock size={11} /> Launching in {product.days_to_launch}d</p>
+              <p className="text-[11px] text-amber-600 font-bold flex items-center gap-1"><Clock size={11} className="animate-pulse" /> Launching in {product.days_to_launch}d</p>
             )}
           </div>
           {product.is_to_be_launched ? (
             product.preorder_enabled ? (
-              <button onClick={doPreorder} className="bg-purple-600 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-lg shadow-purple-200/50 flex items-center gap-1.5"><Clock size={14} /> Preorder</button>
+              <button onClick={doPreorder} className="bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 text-white font-black px-6 py-2.5 rounded-xl text-xs shadow-md shadow-amber-700/30 ring-1 ring-amber-400/40 flex items-center gap-1.5"><Clock size={14} className="animate-pulse" /> TBL · Pre-order</button>
             ) : (
-              <button disabled className="bg-gray-200 text-gray-500 font-bold px-6 py-2.5 rounded-xl text-xs cursor-not-allowed">Coming Soon</button>
+              <button disabled className="bg-gradient-to-r from-amber-400/85 via-amber-500/85 to-orange-400/85 text-white font-black px-6 py-2.5 rounded-xl text-xs cursor-not-allowed ring-1 ring-amber-300/50 flex items-center gap-1.5"><Clock size={14} /> TBL · Soon</button>
             )
           ) : (
             <>

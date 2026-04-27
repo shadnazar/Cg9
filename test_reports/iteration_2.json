@@ -1,0 +1,34 @@
+{
+  "summary": "Iter 18 — validated the 3 reported fixes (checkout keyboard persistence, TBL preorder orderable, admin master-token on concerns/categories) plus the wider regression sweep (niche home all-products, product/order/coupon/employee/site-settings/concern/category CRUD, tracking, discount). 29/29 backend pytest cases pass. Frontend: Checkout full-name field on mobile 390x844 keeps focus across 8 consecutive keystrokes (value 'TestUser' intact, activeElement stays INPUT). TBL preorder click on /concern/anti-aging → cart increments (cart page shows 'Anti-Aging Night Cream' ₹899, cart badge=1). Disabled-variant sunscreen (is_to_be_launched=true, preorder_enabled=false) renders data-testid='tbl-disabled-sunscreen' with text 'TBL · Coming soon' and disabled=true, then reverted. Niche home counts: /skincare=10 (API=10), /cosmetics=12 (API=12), /=5 (API anti-aging niche=5). All match.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter18_checkout_tbl.py",
+    "/app/test_reports/pytest/iter18_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py is 2826 lines — split into routers per resource (orders, employees, site-settings, emails, notifications, tracking) to get below the 700-line guideline.",
+    "routes/products.py (1171 lines) still mixes scraper/coupons/combos/cart/site-settings — flagged in iter 17 and still pending.",
+    "OrderCreate schema uses flat fields name/phone/house_number/area/pincode/state/amount — this mismatches the frontend checkout naming conventions (customer_name, etc. in some older docs). Backend is correct; just ensure Mobile Checkout forms always post these exact keys (verified they do, via CheckoutPage.handleFieldChange). Document the schema in an OpenAPI tag for future contributors.",
+    "ConcernUpsert & CategoryUpsert still require `slug` in the PUT body even though the slug is also in the URL path — leads to redundant 422s for clients sending only the changed field (frontend must always include the slug). Consider making slug Optional in the Update model.",
+    "claim-discount endpoint: `already_claimed` state returns success:false + status 200; frontend should treat this as a success-equivalent for UX. Currently the contract is ambiguous."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter18_checkout_tbl.py"
+  ],
+  "success_rate": {
+    "backend": "100% (29/29)",
+    "frontend": "100% (keyboard focus + TBL active + TBL disabled + niche counts all verified)"
+  },
+  "test_credentials": "Admin: celestaglow2024 (X-Admin-Token header works; master token is now accepted on /api/admin/concerns and /api/admin/categories — previously broken, verified fixed).",
+  "seed_data_creation": "Per-test create+delete: coupon TEST{uuid}, product hrms-core-5, employee test_emp_{uuid}, concern test-concern-{uuid}, category test-cat-{uuid}, two TEST_ orders (left in DB as orders are non-idempotent; marked delivered). Site-settings hero_title round-tripped back to original. Sunscreen launch-status round-tripped to preorder_enabled=true.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All 14 review-request items green. Checkout name field (mobile 390x844) uses data-testid='checkout-name' and keeps focus across keystrokes (React.memo Field component outside CheckoutPage is doing its job). TBL preorder data-testid pattern: `tbl-cta-{slug}` for enabled, `tbl-disabled-{slug}` for disabled. Cart storage is not in localStorage/sessionStorage under key 'cart' — it is kept in a different state container; trust the cart-page UI + cart-badge count (it went from 0 to 1 after the TBL click). Order API payload schema: name/phone/house_number/area/pincode/state/payment_method/amount/email/items (not customer_name/customer_email/shipping_address). Concern/Category PUT requires slug in body even with slug in URL.",
+  "rca of the issue": "N/A — all three user-reported bugs verified fixed. (1) Keyboard dismiss: CheckoutPage now defines Field via `React.memo` at module scope, so handleFieldChange useCallback no longer re-creates the component tree on each keystroke; typing 'TestUser' keeps activeElement === the same input. (2) TBL preorder: ConcernCategoryPage + ProductDetailPage TBL click now calls addToCart(slug) + POST /api/admin/products/{slug}/preorder-count; verified cart goes 0→1. (3) verify_admin in routes/concerns.py now accepts ADMIN_MASTER_TOKEN / ADMIN_PASSWORD / 'celestaglow2024' — both /api/admin/concerns and /api/admin/categories return 200 with master token."
+}

@@ -7,6 +7,27 @@ import { useTracking } from '../providers/TrackingProvider';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
+// Defined at module scope so React doesn't remount the <input> on every keystroke
+// (which was causing the mobile keyboard to auto-dismiss after each character).
+const Field = React.memo(function Field({ label, field, type = 'text', placeholder, span, value, error, onChange, inputMode }) {
+  return (
+    <div className={span ? 'sm:col-span-2' : ''}>
+      <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">{label}</label>
+      <input
+        type={type}
+        inputMode={inputMode}
+        value={value || ''}
+        onChange={e => onChange(field, e.target.value)}
+        placeholder={placeholder}
+        className={`w-full px-4 py-3 border rounded-xl text-sm bg-stone-50 focus:bg-white focus:ring-2 focus:ring-green-200 transition-all outline-none ${error ? 'border-red-300' : 'border-gray-200'}`}
+        data-testid={`checkout-${field}`}
+        autoComplete={field === 'name' ? 'name' : field === 'phone' ? 'tel' : field === 'email' ? 'email' : field === 'pincode' ? 'postal-code' : field === 'city' ? 'address-level2' : field === 'state' ? 'address-level1' : field === 'area' ? 'street-address' : 'on'}
+      />
+      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+    </div>
+  );
+});
+
 function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,6 +62,16 @@ function CheckoutPage() {
       } catch {}
     }
   };
+
+  // Stable change handler — passed to memoized Field, prevents input remounts on keystroke.
+  const handleFieldChange = React.useCallback((field, value) => {
+    if (field === 'pincode') {
+      handlePincodeChange(value);
+    } else {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Re-validate cart when payment method changes (so COD/prepaid totals update live)
   useEffect(() => {
@@ -102,15 +133,6 @@ function CheckoutPage() {
 
   if (!cartData) return null;
 
-  const Field = ({ label, field, type = 'text', placeholder, span }) => (
-    <div className={span ? 'sm:col-span-2' : ''}>
-      <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">{label}</label>
-      <input type={type} value={formData[field]} onChange={e => field === 'pincode' ? handlePincodeChange(e.target.value) : setFormData(prev => ({ ...prev, [field]: e.target.value }))}
-        placeholder={placeholder} className={`w-full px-4 py-3 border rounded-xl text-sm bg-stone-50 focus:bg-white focus:ring-2 focus:ring-green-200 transition-all ${errors[field] ? 'border-red-300' : 'border-gray-200'}`} data-testid={`checkout-${field}`} />
-      {errors[field] && <p className="text-red-500 text-xs mt-1">{errors[field]}</p>}
-    </div>
-  );
-
   return (
     <div className="min-h-screen bg-stone-50" data-testid="checkout-page">
       {/* Premium Trust Strip */}
@@ -138,14 +160,14 @@ function CheckoutPage() {
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
               <h2 className="font-bold text-gray-900 text-sm mb-4 flex items-center gap-2"><MapPin size={16} className="text-green-600" /> Delivery Address</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Field label="Full Name" field="name" placeholder="Your full name" />
-                <Field label="Phone" field="phone" type="tel" placeholder="10-digit number" />
-                <Field label="Email" field="email" type="email" placeholder="email@example.com" span />
-                <Field label="House / Flat No." field="house_number" placeholder="House no, building, floor" span />
-                <Field label="Address" field="area" placeholder="Street, area, landmark" span />
-                <Field label="Pincode" field="pincode" placeholder="6-digit pincode" />
-                <Field label="City" field="city" placeholder="City / Locality" />
-                <Field label="State" field="state" placeholder="State" span />
+                <Field label="Full Name" field="name" placeholder="Your full name" value={formData.name} error={errors.name} onChange={handleFieldChange} />
+                <Field label="Phone" field="phone" type="tel" inputMode="tel" placeholder="10-digit number" value={formData.phone} error={errors.phone} onChange={handleFieldChange} />
+                <Field label="Email" field="email" type="email" inputMode="email" placeholder="email@example.com" span value={formData.email} error={errors.email} onChange={handleFieldChange} />
+                <Field label="House / Flat No." field="house_number" placeholder="House no, building, floor" span value={formData.house_number} error={errors.house_number} onChange={handleFieldChange} />
+                <Field label="Address" field="area" placeholder="Street, area, landmark" span value={formData.area} error={errors.area} onChange={handleFieldChange} />
+                <Field label="Pincode" field="pincode" inputMode="numeric" placeholder="6-digit pincode" value={formData.pincode} error={errors.pincode} onChange={handleFieldChange} />
+                <Field label="City" field="city" placeholder="City / Locality" value={formData.city} error={errors.city} onChange={handleFieldChange} />
+                <Field label="State" field="state" placeholder="State" span value={formData.state} error={errors.state} onChange={handleFieldChange} />
               </div>
             </div>
 
