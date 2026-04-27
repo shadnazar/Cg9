@@ -23,7 +23,7 @@ const FALLBACK = {
     cta2_label: 'Free Skin Analysis', cta2_link: '/skin-analysis',
     accent: '#be185d', accent_dark: '#831843', accent_bg: '#fce7f3',
   },
-  bestsellers: { enabled: true, eyebrow: 'Most-loved', title_prefix: 'Makeup', title_highlight: 'Bestsellers', limit: 10, sort_by: 'reviews_count' },
+  bestsellers: { enabled: true, eyebrow: 'Most-loved', title_prefix: 'Makeup', title_highlight: 'Bestsellers', limit: 0, sort_by: 'reviews_count' },
   cta_section: { enabled: true, eyebrow: 'Complete the look', title: 'Glow + Color in one routine.', subtitle: 'Pair our skincare actives with our makeup for a healthy-skin finish.', button_label: 'Start Routine Builder', button_link: '/routine', bg_from: '#be185d', bg_via: '#9d174d', bg_to: '#831843' },
   show_category_strip: true,
   category_strip_title: 'Shop by Category',
@@ -74,8 +74,9 @@ export default function CosmeticsHome() {
     else if (by === 'price_asc') arr.sort((a, b) => (a.prepaid_price || 0) - (b.prepaid_price || 0));
     else if (by === 'price_desc') arr.sort((a, b) => (b.prepaid_price || 0) - (a.prepaid_price || 0));
     else arr.sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99));
-    return arr.slice(0, bs.limit || 10);
-  }, [products, bs.sort_by, bs.limit]);
+    // Always show every product in the niche so newly added admin products are immediately visible.
+    return arr;
+  }, [products, bs.sort_by]);
 
   return (
     <div className="bg-gradient-to-b from-rose-50/30 via-white to-stone-50/40" data-testid="cosmetics-home">

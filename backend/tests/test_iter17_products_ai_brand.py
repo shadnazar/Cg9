@@ -4,7 +4,7 @@ import os
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://cgkit-builder.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hrms-core-5.preview.emergentagent.com").rstrip("/")
 ADMIN_TOKEN = "celestaglow2024"
 HEADERS = {"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"}
 TEST_SLUG = "cgkit-builder"

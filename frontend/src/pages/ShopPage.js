@@ -435,14 +435,24 @@ function ShopPage() {
                       product.preorder_enabled ? (
                         <button
                           onClick={() => { addToCart(product.slug); axios.post(`${API}/api/products/${product.slug}/preorder-count`).catch(()=>{}); }}
-                          className="mt-auto w-full bg-green-800 hover:bg-green-900 text-white text-sm font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors"
+                          className="mt-auto relative overflow-hidden w-full bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 text-white text-sm font-black py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-700/25 hover:shadow-lg hover:-translate-y-0.5 ring-1 ring-amber-400/40"
                           data-testid={`shop-preorder-${product.slug}`}
                         >
-                          <Clock size={15} /> Preorder Now
+                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.35)_0%,transparent_60%)] pointer-events-none" />
+                          <span className="relative flex items-center gap-2">
+                            <Clock size={14} className="animate-pulse" />
+                            <span className="tracking-[0.18em]">TBL</span>
+                            <span className="opacity-90 font-bold tracking-wide">· Pre-order</span>
+                          </span>
                         </button>
                       ) : (
-                        <button disabled className="mt-auto w-full bg-gray-100 text-gray-400 text-sm font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                          <Clock size={15} /> Coming Soon
+                        <button disabled className="mt-auto relative overflow-hidden w-full bg-gradient-to-r from-amber-400/90 via-amber-500/90 to-orange-400/90 text-white text-sm font-black py-3 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed ring-1 ring-amber-300/50 shadow-sm">
+                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.3)_0%,transparent_60%)] pointer-events-none" />
+                          <span className="relative flex items-center gap-2">
+                            <Clock size={14} className="animate-pulse" />
+                            <span className="tracking-[0.18em]">TBL</span>
+                            <span className="opacity-90 font-bold tracking-wide">· Coming soon</span>
+                          </span>
                         </button>
                       )
                     ) : (

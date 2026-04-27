@@ -347,13 +347,18 @@ export function ProductCard({ product, compact = false }) {
             >
               <Heart size={15} />
             </button>
-            <button
-              disabled
-              className="flex-1 bg-stone-100 text-stone-500 text-[12px] sm:text-sm font-bold py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 cursor-not-allowed"
-              data-testid={`coming-soon-${product.slug}`}
+            <Link
+              to={`/product/${product.slug}`}
+              className="flex-1 relative overflow-hidden bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:via-amber-700 hover:to-orange-600 text-white text-[12px] sm:text-sm font-black py-2.5 sm:py-3 rounded-full flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-700/25 hover:shadow-lg hover:-translate-y-0.5 ring-1 ring-amber-400/40"
+              data-testid={`tbl-cta-${product.slug}`}
             >
-              <Clock size={13} /> <span className="tracking-wide">Coming Soon</span>
-            </button>
+              <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.35)_0%,transparent_60%)] pointer-events-none" />
+              <span className="relative flex items-center gap-1.5">
+                <Clock size={12} className="animate-pulse" />
+                <span className="tracking-[0.18em]">TBL</span>
+                <span className="hidden sm:inline opacity-80 font-bold tracking-wide">· Pre-order</span>
+              </span>
+            </Link>
           </div>
         ) : (
           <div className="mt-auto flex items-center gap-2">

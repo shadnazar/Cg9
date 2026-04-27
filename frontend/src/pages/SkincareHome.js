@@ -23,7 +23,7 @@ const FALLBACK = {
     cta2_label: 'Free Skin Analysis', cta2_link: '/skin-analysis',
     accent: '#0e7490', accent_dark: '#155e75', accent_bg: '#cffafe',
   },
-  bestsellers: { enabled: true, eyebrow: 'Trending now', title_prefix: 'Skincare', title_highlight: 'Bestsellers', limit: 10, sort_by: 'reviews_count' },
+  bestsellers: { enabled: true, eyebrow: 'Trending now', title_prefix: 'Skincare', title_highlight: 'Bestsellers', limit: 0, sort_by: 'reviews_count' },
   cta_section: { enabled: true, eyebrow: 'Build your routine', title: 'Not sure where to start?', subtitle: "Take the 2-minute Skin Analysis and we'll build a personalized routine.", button_label: 'Start Routine Builder', button_link: '/routine', bg_from: '#0e7490', bg_via: '#155e75', bg_to: '#115e59' },
   show_concern_strip: true,
   concern_strip_title: 'Shop by Concern',
@@ -62,8 +62,9 @@ export default function SkincareHome() {
     else if (by === 'price_asc') arr.sort((a, b) => (a.prepaid_price || 0) - (b.prepaid_price || 0));
     else if (by === 'price_desc') arr.sort((a, b) => (b.prepaid_price || 0) - (a.prepaid_price || 0));
     else arr.sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99));
-    return arr.slice(0, bs.limit || 10);
-  }, [products, bs.sort_by, bs.limit]);
+    // Always show every product in the niche so newly added admin products are immediately visible.
+    return arr;
+  }, [products, bs.sort_by]);
 
   // Filter concerns to skincare niche only
   const skincareConcerns = useMemo(

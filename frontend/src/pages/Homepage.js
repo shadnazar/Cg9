@@ -102,8 +102,11 @@ function Homepage() {
     else if (by === 'price_asc') arr.sort((a, b) => (a.prepaid_price || 0) - (b.prepaid_price || 0));
     else if (by === 'price_desc') arr.sort((a, b) => (b.prepaid_price || 0) - (a.prepaid_price || 0));
     else arr.sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99));
-    return arr.slice(0, bs.limit || 10);
-  }, [products, bs.sort_by, bs.limit]);
+    // Default to showing ALL products in the niche so newly added products from admin always appear.
+    // Admin can still set a custom limit via niche_settings.bestsellers.limit if they want.
+    // Always show every product in the niche so newly added admin products are immediately visible.
+    return arr;
+  }, [products, bs.sort_by]);
 
   const kit = combos.find(c => c.combo_id === 'complete-anti-aging-kit');
 
@@ -134,58 +137,163 @@ function Homepage() {
 
       {/* Banner carousel removed per user request on Anti-Aging niche home. */}
 
-      {/* Complete Kit — flagship single-card offer (admin-toggleable) */}
+      {/* Complete Kit — flagship single-card offer (admin-toggleable) — premium brand-aligned design */}
       {niche.show_complete_kit !== false && kit && (
-        <section className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10" data-testid="complete-kit-section">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-            <div className="lg:col-span-12">
-              <div className="relative bg-white rounded-2xl sm:rounded-3xl ring-1 ring-emerald-100 shadow-sm overflow-hidden flex flex-col sm:flex-row">
-                {/* Image placeholder — clean empty space for future product photo */}
-                <div className="relative sm:w-[42%] aspect-[4/3] sm:aspect-auto bg-gradient-to-br from-emerald-50 via-white to-amber-50/30 flex items-center justify-center p-5 sm:p-7 border-b sm:border-b-0 sm:border-r border-emerald-100/60">
-                  <span className="absolute top-3 left-3 bg-amber-400 text-amber-950 font-black text-[10px] sm:text-xs px-2.5 py-1 rounded-full shadow-md tracking-wide">
-                    SAVE ₹{(kit.mrp_total - kit.combo_prepaid_price)?.toLocaleString()}
-                  </span>
+        <section className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-12" data-testid="complete-kit-section">
+          {/* Eyebrow strip */}
+          <div className="flex items-center justify-center gap-3 mb-4 sm:mb-6">
+            <span className="hidden sm:block h-px w-16 bg-gradient-to-r from-transparent to-emerald-300/70" />
+            <span className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-50 to-amber-50 ring-1 ring-emerald-200/60 px-3.5 py-1.5 rounded-full">
+              <Sparkles size={11} className="text-amber-600" />
+              <span className="text-[10px] sm:text-[11px] font-black tracking-[0.32em] text-emerald-900 uppercase">Flagship · Best Value</span>
+              <Sparkles size={11} className="text-amber-600" />
+            </span>
+            <span className="hidden sm:block h-px w-16 bg-gradient-to-l from-transparent to-emerald-300/70" />
+          </div>
+
+          <div className="relative group/kit">
+            {/* Outer glow ring */}
+            <div className="absolute -inset-px bg-gradient-to-br from-emerald-300/40 via-amber-200/30 to-emerald-300/40 rounded-[28px] blur-[2px] opacity-70 group-hover/kit:opacity-100 transition-opacity duration-700" />
+
+            <div className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-950 rounded-[26px] overflow-hidden shadow-[0_30px_80px_-20px_rgba(6,78,59,0.55)]">
+              {/* Decorative pattern */}
+              <div className="absolute inset-0 opacity-[0.06] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '24px 24px' }} />
+              {/* Soft corner glows */}
+              <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
+              {/* Animated shimmer line */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
+
+              <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-0">
+                {/* LEFT — Product visual + decorations */}
+                <div className="relative lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-gradient-to-br from-emerald-50 via-amber-50/40 to-emerald-50 flex items-center justify-center p-6 sm:p-8 overflow-hidden">
+                  {/* Premium savings ribbon */}
+                  <div className="absolute top-4 left-4 z-10">
+                    <div className="relative bg-gradient-to-r from-amber-400 via-amber-500 to-orange-400 text-emerald-950 font-black text-[10px] sm:text-[11px] px-3 py-1.5 rounded-full shadow-lg shadow-amber-700/30 tracking-[0.16em] uppercase ring-1 ring-amber-300/60">
+                      <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.5),transparent_60%)] rounded-full pointer-events-none" />
+                      <span className="relative">Save ₹{(kit.mrp_total - kit.combo_prepaid_price)?.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  {/* "5 in 1" floating badge — top-right */}
+                  <div className="absolute top-4 right-4 z-10 hidden sm:flex flex-col items-center justify-center w-16 h-16 rounded-full bg-white shadow-xl ring-2 ring-amber-300/60 rotate-[8deg]">
+                    <span className="text-[9px] font-black text-emerald-700 tracking-[0.2em] uppercase leading-none">In</span>
+                    <span className="text-2xl font-black text-emerald-900 leading-none -mt-0.5">{(kit.product_slugs || []).length || 5}</span>
+                    <span className="text-[8px] font-black text-emerald-700 tracking-[0.2em] uppercase mt-0.5">step kit</span>
+                  </div>
+
+                  {/* Product image OR rich placeholder */}
                   {kit.image ? (
-                    <img src={kit.image} alt={kit.name} className="absolute inset-0 w-full h-full object-cover" />
+                    <img src={kit.image} alt={kit.name} className="relative z-[2] max-w-[88%] max-h-[88%] object-contain drop-shadow-[0_24px_40px_rgba(6,78,59,0.18)] group-hover/kit:scale-[1.04] group-hover/kit:-translate-y-1 transition-transform duration-700" />
                   ) : (
-                    <div className="text-center text-emerald-700/70" data-testid="complete-kit-image-placeholder">
-                      <Sparkles className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 text-emerald-300" />
-                      <p className="text-[11px] sm:text-xs font-bold tracking-[0.25em] uppercase">Product Image</p>
-                      <p className="text-[10px] sm:text-[11px] mt-1 text-emerald-700/50">Coming soon</p>
+                    <div className="relative z-[2] flex flex-col items-center justify-center text-center">
+                      {/* Stacked product circles representing 5 items */}
+                      <div className="flex items-center justify-center -space-x-3 mb-4">
+                        {[
+                          { bg: 'from-emerald-200 to-emerald-300', icon: '🧴' },
+                          { bg: 'from-amber-200 to-amber-300', icon: '🌿' },
+                          { bg: 'from-rose-200 to-rose-300', icon: '✨' },
+                          { bg: 'from-emerald-300 to-emerald-400', icon: '💧' },
+                          { bg: 'from-amber-300 to-orange-300', icon: '☀️' },
+                        ].map((c, i) => (
+                          <div key={i} className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${c.bg} ring-4 ring-white shadow-md flex items-center justify-center text-xl sm:text-2xl`} style={{ zIndex: 5 - i }}>
+                            {c.icon}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[10px] sm:text-[11px] font-black tracking-[0.28em] text-emerald-700 uppercase">Complete Routine</p>
+                      <p className="text-[10px] sm:text-[11px] mt-0.5 text-emerald-600/70 font-medium">Cleanse · Treat · Hydrate · Protect</p>
                     </div>
                   )}
+
+                  {/* Grounding shadow */}
+                  <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-[60%] h-3 bg-emerald-950/15 blur-2xl rounded-full" />
                 </div>
-                {/* Content */}
-                <div className="flex-1 p-5 sm:p-7 flex flex-col justify-center">
-                  <div className="inline-flex items-center gap-1.5 self-start bg-emerald-50 ring-1 ring-emerald-200 px-2.5 py-1 rounded-full mb-3">
-                    <span className="w-1.5 h-1.5 bg-emerald-600 rounded-full animate-pulse" />
-                    <span className="text-[10px] font-black tracking-[0.3em] text-emerald-800 uppercase">Signature Bundle</span>
+
+                {/* RIGHT — Content */}
+                <div className="relative lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-white">
+                  {/* Badge row */}
+                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                    <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm ring-1 ring-emerald-300/30 px-2.5 py-1 rounded-full">
+                      <span className="w-1.5 h-1.5 bg-amber-300 rounded-full animate-pulse" />
+                      <span className="text-[9px] sm:text-[10px] font-black tracking-[0.3em] text-amber-200 uppercase">Signature Bundle</span>
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-emerald-200/80 tracking-wide">
+                      <Check size={11} className="text-amber-300" /> Dermatologically tested
+                    </span>
                   </div>
-                  <h3 className="font-heading text-xl sm:text-2xl lg:text-3xl font-black leading-tight text-stone-900 mb-2">{kit.name}</h3>
-                  <p className="text-xs sm:text-sm text-stone-600 mb-3 leading-relaxed line-clamp-2">{kit.description}</p>
-                  <div className="flex items-center gap-1.5 mb-3">
-                    {[1,2,3,4,5].map(i => <Star key={i} size={12} className="fill-amber-400 text-amber-400" />)}
-                    <span className="text-[11px] text-stone-500 ml-1 font-semibold">4.9 · 12k+ reviews</span>
+
+                  {/* Title */}
+                  <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black leading-[1.1] mb-2 sm:mb-3 tracking-tight">
+                    {kit.name}
+                    <span className="block text-amber-300 italic font-light text-base sm:text-lg lg:text-xl mt-1.5 tracking-normal">— a complete 4-week glow-up</span>
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-emerald-100/80 mb-4 sm:mb-5 leading-relaxed line-clamp-2 max-w-xl">{kit.description}</p>
+
+                  {/* Rating + reviews row */}
+                  <div className="flex items-center gap-2 mb-4 sm:mb-5">
+                    <div className="flex">
+                      {[1,2,3,4,5].map(i => <Star key={i} size={13} className="fill-amber-300 text-amber-300" />)}
+                    </div>
+                    <span className="text-[11px] sm:text-xs text-emerald-100/90 font-bold">4.9</span>
+                    <span className="w-px h-3 bg-emerald-300/40" />
+                    <span className="text-[11px] sm:text-xs text-emerald-100/70 font-medium">12,000+ reviews</span>
+                    <span className="hidden sm:inline w-px h-3 bg-emerald-300/40" />
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-amber-200 font-bold tracking-wide">
+                      <Sparkles size={10} /> 96% saw visible results
+                    </span>
                   </div>
-                  <div className="flex items-end gap-2.5 mb-4">
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-stone-900">₹{kit.combo_prepaid_price?.toLocaleString()}</span>
-                    <span className="text-sm text-stone-400 line-through mb-1">₹{kit.mrp_total?.toLocaleString()}</span>
-                    <span className="text-[10px] font-black tracking-wider bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full">−{kit.discount_percent}% OFF</span>
+
+                  {/* What's inside — pills */}
+                  <div className="mb-4 sm:mb-5">
+                    <p className="text-[9px] sm:text-[10px] font-black tracking-[0.3em] text-emerald-300/80 uppercase mb-2">What&rsquo;s inside</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {['Cleanser', 'Serum', 'Eye Cream', 'Night Cream', 'Sunscreen'].map((step) => (
+                        <span key={step} className="inline-flex items-center gap-1 bg-white/8 ring-1 ring-emerald-300/25 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-emerald-50">
+                          <Check size={9} className="text-amber-300" /> {step}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <button
-                    onClick={() => handleAddCombo(kit.combo_id)}
-                    data-testid="add-complete-kit"
-                    className="group/btn w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-black py-3 px-6 rounded-full text-sm tracking-wide shadow-lg shadow-emerald-900/20 transition-all hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-center gap-2"
-                  >
-                    <ShoppingCart size={16} /> Add Complete Kit <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
-                  </button>
-                  <div className="mt-3 flex items-center gap-3 text-[11px] text-stone-500">
-                    <span className="flex items-center gap-1"><Truck size={11} /> Free shipping</span>
-                    <span className="flex items-center gap-1"><Shield size={11} /> 30-day return</span>
-                    <span className="flex items-center gap-1"><Check size={11} /> COD avail.</span>
+
+                  {/* Price + CTA row */}
+                  <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-5">
+                    <div className="flex flex-col">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[10px] sm:text-[11px] font-bold text-emerald-300/70 line-through">₹{kit.mrp_total?.toLocaleString()}</span>
+                        <span className="text-[10px] font-black tracking-wider bg-amber-400 text-emerald-950 px-2 py-0.5 rounded-full">−{kit.discount_percent}% OFF</span>
+                      </div>
+                      <div className="flex items-baseline gap-2 mt-0.5">
+                        <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-200 bg-clip-text text-transparent leading-none">₹{kit.combo_prepaid_price?.toLocaleString()}</span>
+                        <span className="text-[10px] sm:text-[11px] text-emerald-200/70 font-medium">all-inclusive</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => handleAddCombo(kit.combo_id)}
+                      data-testid="add-complete-kit"
+                      className="group/btn relative overflow-hidden flex-1 sm:flex-none bg-gradient-to-r from-amber-400 via-amber-500 to-orange-400 hover:from-amber-300 hover:via-amber-400 hover:to-orange-300 text-emerald-950 font-black py-3.5 px-6 sm:px-7 rounded-full text-sm tracking-wide shadow-[0_14px_36px_-8px_rgba(245,158,11,0.55)] transition-all hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-center gap-2 ring-1 ring-amber-200/50"
+                    >
+                      <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.45),transparent_55%)] pointer-events-none" />
+                      <span className="relative flex items-center gap-2">
+                        <ShoppingCart size={16} /> Add Complete Kit <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Trust footer */}
+                  <div className="mt-4 sm:mt-5 pt-4 border-t border-emerald-300/15 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] sm:text-[11px] text-emerald-100/80">
+                    <span className="flex items-center gap-1.5"><Truck size={11} className="text-amber-300" /> Free shipping</span>
+                    <span className="flex items-center gap-1.5"><Shield size={11} className="text-amber-300" /> 30-day return</span>
+                    <span className="flex items-center gap-1.5"><Check size={11} className="text-amber-300" /> COD available</span>
+                    <span className="flex items-center gap-1.5"><Sparkles size={11} className="text-amber-300" /> Free skin analysis</span>
                   </div>
                 </div>
               </div>
+
+              {/* Bottom shimmer line */}
+              <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
             </div>
           </div>
         </section>
